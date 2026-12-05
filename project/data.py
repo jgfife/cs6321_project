@@ -12,8 +12,7 @@ from bs4 import BeautifulSoup
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader
 
-from .prepare import MANIFEST, load_reviews
-from .settings import load_training_settings
+from .prepare import MANIFEST, SEED, load_reviews
 
 
 PAD_ID = 0
@@ -109,10 +108,8 @@ def make_loader(
     *,
     batch_size: int,
     shuffle: bool = False,
-    seed: int | None = None,
+    seed: int = SEED,
 ) -> DataLoader:
-    if seed is None:
-        seed = load_training_settings()["seed"]
     return DataLoader(
         reviews,
         batch_size=batch_size,

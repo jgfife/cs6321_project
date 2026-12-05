@@ -18,11 +18,10 @@ import torch
 from sklearn.metrics import f1_score
 from torch.nn.functional import cross_entropy
 
-from .config import RUN_MANIFEST, RUN_VOCABULARY, effective_config
+from .config import RUN_MANIFEST, RUN_VOCABULARY, TRAINING_CONFIG, effective_config, load_training_settings
 from .data import EncodedReview, ReviewBatch, load_train_validation, make_loader
 from .model import POSITION_ENCODINGS, SentimentClassifier
-from .prepare import LABELS, MANIFEST, SUBSETS
-from .settings import TRAINING_CONFIG, load_training_settings
+from .prepare import LABELS, MANIFEST, SEED, SUBSETS
 
 
 DEFAULT_RUN_DIR = Path(__file__).with_name("runs") / "full-reviews"
@@ -241,13 +240,12 @@ def train_variant(
 
 
 def _smoke(position_encoding: str) -> None:
-    seed = load_training_settings(TRAINING_CONFIG)["seed"]
     vocab, train, _ = load_train_validation()
-    torch.manual_seed(seed)
+    torch.manual_seed(SEED)
     device = select_device()
     model = SentimentClassifier(len(vocab), position_encoding=position_encoding).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001)
-    loader = make_loader(train, batch_size=4, shuffle=True, seed=seed)
+    loader = make_loader(train, batch_size=4, shuffle=True)
     stats = train_epoch(model, loader, optimizer, device=device, max_batches=1)
     if not math.isfinite(stats.mean_loss):
         raise ValueError(f"Non-finite smoke-check loss: {stats.mean_loss}")

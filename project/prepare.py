@@ -4,6 +4,7 @@ import argparse
 import csv
 import html
 import io
+import json
 import random
 import re
 import unicodedata
@@ -14,14 +15,10 @@ from pathlib import Path
 from datasets import load_dataset
 from huggingface_hub import hf_hub_download
 
-if __package__:
-    from .settings import load_training_settings
-else:
-    from settings import load_training_settings
-
 
 DATASET = "stanfordnlp/imdb"
 REVISION = "e6281661ce1c48d982bc483cf8a173c1bbeb5d31"
+SEED = json.loads(Path(__file__).with_name("training_config.json").read_text(encoding="utf-8"))["seed"]
 MANIFEST = Path(__file__).with_name("splits.csv")
 # Subset, official split, number per class. Training gets the first draw.
 SUBSETS = (("train", "train", 2500), ("validation", "train", 500), ("test", "test", 1000))
@@ -49,7 +46,7 @@ def normalized_text(text):
 
 
 def select_reviews(reviews):
-    rng = random.Random(load_training_settings()["seed"])
+    rng = random.Random(SEED)
     reserves = {}
     for split in ("train", "test"):
         by_label = defaultdict(list)
