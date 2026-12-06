@@ -32,3 +32,7 @@ All variants use identical initial weights for shared layers and the same shuffl
 | Learned | 11 | 76.55% | 0.7647 |
 
 The baseline led on this test subset. Sinusoidal encoding corrected 155 baseline errors and introduced 163, finishing eight reviews behind overall. These results come from one seed on Apple MPS. Retraining on different hardware can change the scores and selected epochs.
+
+## Dataset citation
+
+Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., & Potts, C. (2011). [Learning Word Vectors for Sentiment Analysis](https://aclanthology.org/P11-1015/). ACL-HLT 2011, pp. 142–150.
